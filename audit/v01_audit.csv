@@ -8,7 +8,7 @@ art-papercut-pattern-001,D10 Arts & Media,II. Hyper-Capacity,silent_video,,Pendi
 art-papercut-pattern-002,D10 Arts & Media,II. Hyper-Capacity,silent_video,#24,Flagged,,,
 bio-av-horse-gait-sync-001,D03 Life Sciences & Agri-Food,I. Micro-Perception,audio_visual,#24,Flagged,,,
 bio-bioscan-cryptic-001,D03 Life Sciences & Agri-Food,I. Micro-Perception,multi_image,,Pending,,,
-bio-bird-source-001,D03 Life Sciences & Agri-Food,I. Micro-Perception,audio_visual,#24;#137,Flagged,,,
+bio-bird-source-001,D03 Life Sciences & Agri-Food,I. Micro-Perception,audio_visual,#24;#137,Drop,bijiaxihh,Overlapping calls at 17.04 s and 19.31 s make single-caller attribution ambiguous.,Manual review found both birds vocalizing in events 8 and 9. All 12 labels must match for credit. See #137.
 bio-canine-attack-anticipation-001,D03 Life Sciences & Agri-Food,I. Micro-Perception,silent_video,#124,Flagged,,,
 bio-cell-tracking-001,D03 Life Sciences & Agri-Food,II. Hyper-Capacity,silent_video,#24,Flagged,,,
 bio-rhesus-microexpr-001,D03 Life Sciences & Agri-Food,I. Micro-Perception,silent_video,,Pending,,,
