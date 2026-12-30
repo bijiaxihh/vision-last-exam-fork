@@ -43,10 +43,10 @@ game-15puzzle-rapid-001,D08 Games & Magic,II. Hyper-Capacity,silent_video,,Pendi
 game-card-position-001,D08 Games & Magic,II. Hyper-Capacity,silent_video,,Pending,,,
 game-card-position-002,D08 Games & Magic,II. Hyper-Capacity,silent_video,,Pending,,,
 game-card-shuffle-001,D08 Games & Magic,II. Hyper-Capacity,silent_video,,Pending,,,
-game-dice-cup-001,D08 Games & Magic,III. Super-Decoding,audio_visual,#15,Drop,bijiaxihh,The opaque cup hides the final face after shaking.,The initial view and recorded impacts do not reliably identify the final orientation. See #15.
-game-dice-cup-002,D08 Games & Magic,III. Super-Decoding,audio_visual,#15,Drop,bijiaxihh,The opaque cup hides the final face after shaking.,The only passing run across three models explicitly described its answer as a guess. See #15.
-game-dice-cup-003,D08 Games & Magic,III. Super-Decoding,audio_visual,#15,Drop,bijiaxihh,The opaque cup hides all four final faces.,The solver could count the dice but reported guessing the final values. See #15.
-game-dice-cup-004,D08 Games & Magic,III. Super-Decoding,audio_visual,#15,Drop,bijiaxihh,The final faces of both color groups are hidden.,The solver identified the dice by color but reported guessing the final values. See #15.
+game-dice-cup-001,D08 Games & Magic,III. Super-Decoding,audio_visual,#15,Drop,bijiaxihh,The final dice orientations are physically underdetermined from the available audiovisual evidence.,"The opaque cup prevents visual tracking during shaking, and the acoustic signals are insufficient to uniquely recover the final face values. See #15."
+game-dice-cup-002,D08 Games & Magic,III. Super-Decoding,audio_visual,#15,Drop,bijiaxihh,The final dice orientations are physically underdetermined from the available audiovisual evidence.,"The opaque cup prevents visual tracking during shaking, and the acoustic signals are insufficient to uniquely recover the final face values. See #15."
+game-dice-cup-003,D08 Games & Magic,III. Super-Decoding,audio_visual,#15,Drop,bijiaxihh,The final dice orientations are physically underdetermined from the available audiovisual evidence.,"The opaque cup prevents visual tracking during shaking, and the acoustic signals are insufficient to uniquely recover the final face values. See #15."
+game-dice-cup-004,D08 Games & Magic,III. Super-Decoding,audio_visual,#15,Drop,bijiaxihh,The final dice orientations are physically underdetermined from the available audiovisual evidence.,"The opaque cup prevents visual tracking during shaking, and the acoustic signals are insufficient to uniquely recover the final face values. See #15."
 game-hitbox-combo-001,D08 Games & Magic,III. Super-Decoding,silent_video,#128,Flagged,,,
 game-jigsaw-reconstruct-001,D08 Games & Magic,II. Hyper-Capacity,silent_video,,Pending,,,
 game-mahjong-shuffle-001,D08 Games & Magic,II. Hyper-Capacity,silent_video,,Pending,,,
