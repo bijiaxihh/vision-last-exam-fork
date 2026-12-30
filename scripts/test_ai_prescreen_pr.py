@@ -242,6 +242,9 @@ class AiPrescreenTests(unittest.TestCase):
             "saturated_static_classification_wrapper",
             "shortcut_or_high_random_baseline",
             "near_saturated_independent_stacking",
+            "human_action_naming_or_officiating",
+            "artificial_crop_coord_or_cad_trap",
+            "public_dataset_collage_or_reverse_filtering",
         }
         self.assertEqual(ap.BOUNCE_ONLY_CODES, expected_bounce_only)
         self.assertEqual(ap.SUBSTANTIVE_REJECT_CODES, expected_substantive_reject)
@@ -683,7 +686,7 @@ class AiPrescreenTests(unittest.TestCase):
         self.assertIsNotNone(m)
         rubric_codes = {c.strip() for c in m.group(1).split("|") if c.strip()}
         self.assertEqual(rubric_codes, ap.SUBSTANTIVE_REJECT_CODES | ap.BOUNCE_ONLY_CODES)
-        self.assertEqual(len(rubric_codes), 15)
+        self.assertEqual(len(rubric_codes), 18)
 
     def test_near_saturated_independent_stacking_enforces_numeric_guard(self):
         def _verdict(issue_text: str) -> dict:
@@ -786,6 +789,149 @@ class AiPrescreenTests(unittest.TestCase):
         self.assertEqual(len(comment_calls), 1)
         self.assertIn("at most once per PR", comment_calls[0]["body"])
         self.assertNotIn("closing this PR for now", comment_calls[0]["body"])
+
+    def test_new_substantive_reject_codes_trigger_auto_close_only_when_grounded(self):
+        for code in (
+            "human_action_naming_or_officiating",
+            "artificial_crop_coord_or_cad_trap",
+            "public_dataset_collage_or_reverse_filtering",
+        ):
+            ok_verdict = {
+                "recommendation": "BOUNCE_FOR_FIX",
+                "provisional_tier": "Reject",
+                "confidence": "high",
+                "actionable_fixes": [
+                    {
+                        "code": code,
+                        "rule_ref": "TASK_DESIGN.md §2.1",
+                        "location": "instruction.md:1",
+                        "issue": "Concrete grounded defect description.",
+                        "how_to_fix": "Redesign around a genuine superhuman bottleneck.",
+                    }
+                ],
+            }
+            self.assertTrue(ap.should_auto_close_reject(ok_verdict), code)
+            self.assertEqual(ap.select_ai_tier_label(ok_verdict), "ai:reject", code)
+
+    def test_same_domain_v02_and_open_prs_surfaces_cross_pr_context(self):
+        def fake_api(endpoint, env, paginate=False, method="GET", payload=None):
+            if endpoint.endswith("/contents/tasks?ref=v0.2"):
+                return [
+                    {"name": "sport-airhockey-blackout-001", "type": "dir"},
+                    {"name": "comm-kuzushiji-transcription-001", "type": "dir"},
+                ]
+            if endpoint.endswith("/pulls?state=open&per_page=100"):
+                return [
+                    {"number": 524, "title": "[Task] sport-sumo-kimarite-001: Name sumo bouts"},
+                    {"number": 525, "title": "[Task] sport-judo-waza-001: Name judo throws"},
+                    {"number": 600, "title": "[Task] med-oct-002: OCT scan"},
+                ]
+            return []
+
+        with patch.object(ap, "gh_api_json", side_effect=fake_api), patch.object(ap, "load_frozen_v01_ids", return_value=set()):
+            out = ap.same_domain_v02_and_open_prs("o/r", "sport-judo-waza-001", 525, {})
+        self.assertIn("[v0.2 staged] sport-airhockey-blackout-001", out)
+        self.assertIn("[open PR #524]", out)
+        self.assertNotIn("#525", out)
+        self.assertNotIn("med-oct-002", out)
+
+    def test_fix_prescreen_authoring_only_fast_path_and_rendering(self):
+        self.assertTrue(ap.is_authoring_only_fix(["tasks/bio-shoal-align-001/authoring/validation/check.py"]))
+        self.assertFalse(ap.is_authoring_only_fix(["tasks/bio-shoal-align-001/authoring/check.py", "tasks/bio-shoal-align-001/tests/evaluate.py"]))
+        bundle = {
+            "number": 360,
+            "author": "alice",
+            "head_sha": "a" * 40,
+            "title": "[Fix] add check script",
+            "body": "adds validation script only",
+            "filenames": ["tasks/bio-shoal-align-001/authoring/validation/check_alignment.py"],
+            "touched_tasks": ["bio-shoal-align-001"],
+            "patch_summary": "",
+        }
+        # Zero-API deterministic path works even with empty api_key
+        verdict = ap.run_fix_prescreen(bundle, "rubric", "", "https://example.invalid", "gpt-4o", {})
+        self.assertEqual(verdict["fix_decision"], "CLOSE_LOW_VALUE")
+        self.assertEqual(verdict["close_codes"], ["fix_authoring_only_no_defect"])
+        comment, should_close = ap.render_fix_prescreen_comment(bundle, verdict)
+        self.assertTrue(should_close)
+        self.assertIn("fix_authoring_only_no_defect", comment)
+        # Non-high confidence must NOT auto-close
+        verdict["confidence"] = "medium"
+        _, should_close_med = ap.render_fix_prescreen_comment(bundle, verdict)
+        self.assertFalse(should_close_med)
+
+    def test_fix_prescreen_eligibility_and_apply_actions(self):
+        pr_obj = {
+            "number": 361,
+            "state": "open",
+            "draft": False,
+            "user": {"login": "alice"},
+            "labels": [{"name": "task-fix"}],
+            "requested_reviewers": [],
+            "body": "Fix script only.",
+        }
+        v01_files = [{"filename": "tasks/bio-shoal-align-001/authoring/check.py", "status": "added"}]
+        v02_batch_files = [
+            {"filename": "tasks/geo-new-001/tests/evaluate.py", "status": "modified"},
+            {"filename": "tasks/med-new-002/tests/evaluate.py", "status": "modified"},
+        ]
+
+        def make_fake_api(files):
+            def _api(endpoint, env, paginate=False, method="GET", payload=None):
+                if endpoint.endswith("/pulls/361"):
+                    return pr_obj
+                if endpoint.endswith("/files?per_page=100"):
+                    return files
+                return []
+            return _api
+
+        with patch.object(ap, "load_frozen_v01_ids", return_value={"bio-shoal-align-001"}):
+            with patch.object(ap, "gh_api_json", side_effect=make_fake_api(v01_files)):
+                ok_no, _ = ap.check_apply_eligibility("o/r", 361, {}, include_fixes=False)
+                ok_yes, reason_yes = ap.check_apply_eligibility("o/r", 361, {}, include_fixes=True)
+                self.assertFalse(ok_no)
+                self.assertTrue(ok_yes)
+                self.assertEqual(reason_yes, "eligible-fix")
+            with patch.object(ap, "gh_api_json", side_effect=make_fake_api(v02_batch_files)):
+                ok_no2, _ = ap.check_apply_eligibility("o/r", 361, {}, include_fixes=False)
+                ok_yes2, reason_yes2 = ap.check_apply_eligibility("o/r", 361, {}, include_fixes=True)
+                self.assertFalse(ok_no2)
+                self.assertTrue(ok_yes2)
+                self.assertEqual(reason_yes2, "eligible-fix")
+
+        # Verify apply_fix_prescreen_result applies ai:reject + closes for CLOSE_LOW_VALUE
+        bundle = {"number": 361, "author": "alice", "head_sha": "b" * 40, "labels": ["task-fix"]}
+        close_verdict = {
+            "fix_decision": "CLOSE_LOW_VALUE",
+            "confidence": "high",
+            "close_codes": ["fix_authoring_only_no_defect"],
+            "summary": "Authoring-only script with no defect.",
+            "rationale": "Only touches authoring/.",
+        }
+        calls = []
+        def rec_api(endpoint, env, paginate=False, method="GET", payload=None):
+            calls.append((method, endpoint, payload))
+            return {}
+        with patch.object(ap, "gh_api_json", side_effect=rec_api):
+            closed = ap.apply_fix_prescreen_result("o/r", bundle, close_verdict, {}, dry_run=False)
+        self.assertTrue(closed)
+        self.assertTrue(any(m == "POST" and ep.endswith("/issues/361/labels") and payload == {"labels": ["ai:reject"]} for m, ep, payload in calls))
+        self.assertTrue(any(m == "PATCH" and ep.endswith("/pulls/361") and payload == {"state": "closed"} for m, ep, payload in calls))
+
+        # Verify HOLD_FOR_V02 adds design-todo without closing
+        hold_verdict = {
+            "fix_decision": "HOLD_FOR_V02",
+            "confidence": "high",
+            "close_codes": [],
+            "summary": "Modifies frozen v0.1 GT file.",
+            "rationale": "Touches tests/gt.json on frozen v0.1 task.",
+        }
+        calls.clear()
+        with patch.object(ap, "gh_api_json", side_effect=rec_api):
+            closed_hold = ap.apply_fix_prescreen_result("o/r", bundle, hold_verdict, {}, dry_run=False)
+        self.assertFalse(closed_hold)
+        self.assertTrue(any(m == "POST" and ep.endswith("/issues/361/labels") and payload == {"labels": ["design-todo"]} for m, ep, payload in calls))
+        self.assertFalse(any(m == "PATCH" and ep.endswith("/pulls/361") for m, ep, _ in calls))
 
 
 if __name__ == "__main__":

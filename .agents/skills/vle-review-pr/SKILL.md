@@ -8,16 +8,16 @@ description: >-
 
 # VLE Task PR Review Runbook
 
-Follow these steps when reviewing Pull Request `#<PR_NUMBER>` in `vision-last-exam`. Do **not** merge, approve, or post GitHub comments unless explicitly instructed by the maintainer after reading your report.
+Follow these steps when reviewing Pull Request `#<PR_NUMBER>` in `vision-last-exam`. Do **not** merge, approve, close, or post GitHub comments unless explicitly instructed by the maintainer after reading your report.
 
-> **Scope & human-in-the-loop rule:** This skill supports two review modes—**`task-fix`** (engineering & frozen-baseline integrity) and **`new-task`** (engineering + structured 4-dimension pre-screen against [docs/TASK_DESIGN.md](../../../docs/TASK_DESIGN.md) and the shared pre-screen rubric [references/prescreen_rubric.md](references/prescreen_rubric.md)). If the PR sticky card already includes an automated API pre-screen report (from `scripts/ai_prescreen_pr.py`), inspect its findings first instead of repeating mechanical checks, and focus your effort on **Part B advisory risks and direct human-eye inspection of raw media, physical solvability, and genuine difficulty**.
+> **Scope & human-in-the-loop rule:** This skill supports two review modes—**`task-fix`** (engineering, low-value spam filtering, and frozen-baseline integrity against Part C of [references/prescreen_rubric.md](references/prescreen_rubric.md)) and **`new-task`** (engineering + structured 4-dimension pre-screen against [docs/TASK_DESIGN.md](../../../docs/TASK_DESIGN.md) and Parts A–B of [references/prescreen_rubric.md](references/prescreen_rubric.md)). If the PR sticky card already includes an automated API pre-screen report (from `scripts/ai_prescreen_pr.py`), inspect its findings first instead of repeating mechanical checks, and focus your effort on **Part B advisory risks and direct human-eye inspection of raw media, physical solvability, and genuine difficulty**.
 
 ### Issue Severity & Review Calibration
 
 - Distinguish blocking issues from non-blocking suggestions. Minor suggestions alone should not prevent approval.
 - Blocking issues include incorrect ground truth, genuine ambiguity, broken scoring, answer leakage, missing mandatory evidence, and other violations that materially affect benchmark validity.
 - Do not introduce additional acceptance requirements beyond the documented review standards.
-- When severity is uncertain, explain the practical impact before recommending `Request changes`. Follow the mode-specific rules in Step 4 for mandatory requirements and frozen-baseline disputes.
+- When severity is uncertain, explain the practical impact before recommending `Request changes`. Follow the mode-specific rules in Step 4 for mandatory requirements, low-value `task-fix` triage, and frozen-baseline disputes.
 
 ## Step 1: Inspect PR Scope & Queue Policy
 
@@ -40,7 +40,7 @@ git sparse-checkout add "/tasks/<task-id>/environment/assets/**" 2>/dev/null || 
 python3 scripts/validate_tasks.py "tasks/<task-id>"
 # Zero-API pre-screen (prompt leak, label periodicity, motion score & first+last-frame 3x3 contact sheet):
 python3 scripts/prescreen_media.py "tasks/<task-id>"
-# Optional GPT API 5-pillar pre-screen (requires OPENAI_API_KEY; follows references/prescreen_rubric.md):
+# Optional GPT API pre-screen (requires OPENAI_API_KEY; follows references/prescreen_rubric.md):
 # python3 scripts/ai_prescreen_pr.py --prs <PR_NUMBER> --dry-run
 # For batched multi-task `task-fix` PRs, run the full diff gate instead:
 python3 scripts/validate_tasks.py --pr-base origin/main
@@ -50,7 +50,7 @@ See [validate_tasks.py](../../../scripts/validate_tasks.py) for the 30 MiB Git c
 
 ## Step 3: Code Safety & Verifier Robustness (Both Modes)
 
-Read `task.toml`, `instruction.md`, `environment/Dockerfile`, `solution/solve.sh`, `tests/test.sh`, `tests/evaluate.py`, and any `authoring/` files in full before running containers:
+Read `task.toml`, `instruction.md`, `environment/Dockerfile`, `solution/solve.sh`, `tests/test.sh`, `tests/evaluate.py`, `tests/gt*` (when inspecting GT structure/provenance), and any `authoring/` files in full before running containers:
 
 1. **Code safety:** Confirm no network, credential, or host-escape commands exist in `Dockerfile`, `solve.sh`, `test.sh`, or `evaluate.py`. Exception: `environment/Dockerfile` may fetch `> 30 MiB` media at image build time from `https://huggingface.co/datasets/vision-last-exam/vle-assets/resolve/<40-char-sha>/tasks/<task-id>/...` when verified by `sha256sum -c -`.
 2. **Instruction <-> Verifier alignment:** Every JSON key, type, unit, coordinate frame, completeness/bijection rule, and tolerance enforced in `tests/evaluate.py` must match `instruction.md` verbatim, with synthetic placeholders (never real GT values) in prompt examples.
@@ -61,35 +61,39 @@ Read `task.toml`, `instruction.md`, `environment/Dockerfile`, `solution/solve.sh
 
 ## Step 4: Mode-Specific Audit
 
-### 4A. `task-fix` Mode (Frozen `v0.1` Baseline)
+### 4A. `task-fix` Mode (Frozen `v0.1` Baseline — see Part C of `references/prescreen_rubric.md`)
 
-- Confirm the PR preserves frozen `v0.1` `environment/assets/`, `tests/gt*`, and intended grading/difficulty semantics.
-- Verify minimal reproduction / regression coverage confirms the reported defect is fixed without breaking valid solutions or introducing leaks.
-- If the PR alters ground truth, replaces media, rewrites matching/scoring semantics, or raises a solvability/design dispute, do **not** recommend `APPROVE`—return **`HOLD FOR V0.2`** for core-team triage.
+1. **Low-value / invalid fix screen (`CLOSE` without merging):** Immediately recommend **`CLOSE`** if the PR diff hits any of the 4 deterministic `FIX_CLOSE_CODES`:
+   - **`fix_authoring_only_no_defect`:** Every changed file is under `tasks/*/authoring/` (e.g., adding an offline verification script to an already-verified task solved by frontier models) with zero real prompt, verifier, GT, asset, or runner fixes.
+   - **`fix_synthetic_adversarial_corner_case`:** A single-task or fragmented patch on frozen `v0.1` whose sole purpose is guarding synthetic inputs that never occur in real model evaluations—unpaired UTF-16 surrogates (`\ud800`), non-standard JSON `NaN`/`Infinity`/`1e1000`, rejecting extra top-level JSON keys, or rare Unicode hyphens (`U+2010`/`U+2011`). *(Do NOT close multi-task batched `§4.3` duplicate-key or pre-threshold float-rounding hardening, or PRs fixing a real scoring/prompt defect.)*
+   - **`fix_single_alias_whack_a_mole`:** Appending 1–3 isolated synonym phrases to an already-enumerated open-phrase alias table on frozen `v0.1` (e.g., adding `"bottle top"` to a 140-alias location table). *(Do NOT close systematic fixes explicitly promised in `instruction.md` such as missing singular/plural forms, or physically indistinguishable orthographic variants in silent lip-reading/transcription.)*
+   - **`fix_prompt_leak_or_script_rewrite`:** Injecting solver formulas, YUV/RGB pixel thresholds, pixel-vote rules, or rewriting a visual task into a scripting protocol inside `instruction.md`. *(Do NOT close disclosures of missing physical instrument calibration constants such as rolling-shutter scan rate in Hz/px.)*
+2. **Frozen-baseline / design change (`HOLD FOR V0.2`):** If the PR alters frozen `v0.1` `environment/assets/`, `tests/gt*`, tolerances, label shuffling, or solvability semantics, do **not** recommend `APPROVE` to `main`—return **`HOLD FOR V0.2`** (`design-todo`) so maintainers decide whether to retarget to `v0.2` (with `allow-frozen-gt-edit` if needed) or close.
+3. **Substantive fix (`APPROVE`):** Confirm minimal diff, regression verification, and green CI for genuine defects (prompt/verifier rule alignment, prompt-promised singular/plural or transcription equivalents, runner path bugs like hardcoded `/workspace`, or well-batched `§4.3` robustness hardening).
 
-### 4B. `new-task` Mode (4-Dimension Pre-Screen via [docs/TASK_DESIGN.md](../../../docs/TASK_DESIGN.md))
+### 4B. `new-task` Mode (4-Dimension Pre-Screen via [docs/TASK_DESIGN.md](../../../docs/TASK_DESIGN.md) & Parts A–B of `references/prescreen_rubric.md`)
 
 1. **Positioning & Originality (§1):**
-   - Check `[metadata].domain` (matches real-world discipline, not recording device) and `[metadata].capability` (`Micro-Perception` vs `Hyper-Capacity` vs `Super-Decoding`—watch for common misclassifications into I/II that are actually III).
-   - Search `registry.json` and `tasks/` for same-domain tasks to flag near-duplicate variants lacking a qualitative change in visual bottleneck or physical inference mechanism.
-2. **Difficulty Threshold & Clean Output Design (§2):**
-   - Check against the 5 disallowed human-difficulty patterns (explicit frame-step state collapse, routine static vision, prior/complexity shortcuts, pseudo hyper-capacity, off-the-shelf classical CV).
-   - **Frontier self-evaluation ([TASK_DESIGN.md §2.2](../../../docs/TASK_DESIGN.md#22-frontier-model-self-evaluation)):** Check PR description and `authoring/` for a self-evaluation on **>= 1 mainstream frontier model** (GPT, Claude, Gemini, Qwen, etc.—do **not** require a specific vendor or `xhigh` tier) run in an **airgapped agent harness with code execution enabled** (flag bare no-code single-turn chat API runs as `[Needs Fix]`). For multi-item or N-image classification/batch tasks, confirm per-item accuracy / failure breakdown (`X/N`) is disclosed rather than only aggregate `reward = 0`. `reward = 0` failure is strongly encouraged, but **do not auto-reject merely because a tested model solved it**—if the author presents a strong quality/bottleneck rationale, evaluate the task on its scientific merits (consider `[Borderline]` if appropriate).
-   - **Clean output & anti-artificial-difficulty ([TASK_DESIGN.md §2.3](../../../docs/TASK_DESIGN.md#23-clean-output-design--avoiding-artificial-difficulty)):** Flag tasks that (a) achieve `>= 90%` per-item accuracy on a large batch of independent items (e.g., `199/200`, `127/128`, `53/54`, `29/30`) where `reward = 0` stems only from 1–2 isolated slips under all-or-nothing stacking (distinguish true coupled Hyper-Capacity from independent batch stacking or public-dataset collages), (b) pile on `>= 10` heterogeneous derived summary/ranking/count fields unrelated to the core visual bottleneck, (c) grade open free-text natural-language phrase fields via hand-enumerated synonym/alias lists (outside verbatim transcription of unique source text), or (d) impose mental-calculator artificial-crop/out-of-frame pixel regression, contrived format quirks, or uncalibrated razor-thin mask/area tolerances that fail visually correct solutions. Also watch for post-hoc pixel-line fitting without physical calibration (`§3.4`) and manual hand-tracing GT masquerading as objective measurement (`§2.1 / §3.1`).
+   - Check `[metadata].domain` (matches real-world discipline, not recording device) and `[metadata].capability` (`Micro-Perception` vs `Hyper-Capacity` vs `Super-Decoding`).
+   - Search **`registry.json` (`v0.1`), the `v0.2` staging branch, AND open PRs in the same domain** to catch near-duplicate variants or same-source re-uses lacking a qualitative change in visual bottleneck.
+2. **Difficulty Threshold, Superhuman Anchor & Clean Output Design (§2):**
+   - Enforce **dual anchors (AND)**: superhuman visual/physical bottleneck **AND** genuine frontier-model difficulty. Domain expertise (medicine, metallurgy, paleography, earth sciences) is welcome, provided the core visual bottleneck still exceeds human limits and GT is independent/objective.
+   - Check all **9 high-confidence `SUBSTANTIVE_REJECT_CODES`** in `references/prescreen_rubric.md` (with self-contained criteria & anti-false-positive guardrails):
+     - **Routine action naming / officiating / Re-ID / static segmentation (`human_action_naming_or_officiating`):** Reject naming official techniques from full sports broadcasts (judo throws, sumo winning techniques, gymnastics elements, figure-skating jumps), routine referee/VAR calls (offside), routine person/player Re-ID, or binary mask segmentation (`Dice`/`IoU`/`clDice`) on high-contrast static foregrounds (leaf veins, aerial boulders, tree crowns). *Contrast:* Truncated sports clips predicting unobserved outcomes (make/miss right after release, blackout rebounds) ARE valid `Super-Decoding`/`Hyper-Capacity`.
+     - **Mental-calculator crop/coordinate trap or synthetic CAD (`artificial_crop_coord_or_cad_trap`):** Reject artificially cropping & D4-rotating scenes whose natural visual answer is human-obvious (e.g., dartboard scoring) to force out-of-frame pixel-coordinate/homography regression, or picking marks on synthetic greyscale 3D CAD renders. *Contrast:* Uncropped real-world hidden physical quantities (onboard vehicle speed in km/h, raw polarimetric water-level differences, real pottery sherd 3D pose) ARE valid.
+     - **Public classification-dataset collage or reference-solver reverse-filtering (`public_dataset_collage_or_reverse_filtering`):** Reject stitching labeled training + test samples from public classification datasets (e.g., `Kuzushiji-49`) into artificial non-linguistic cards, or admitting in `authoring/` that samples/trajectories/slices were filtered to keep only those solved by SIFT / optical flow / a reference script. *Contrast:* Real archival scans and unfiltered bespoke physics/bio scripts where code-enabled frontier models fail ARE valid.
+     - **Tabular ML anchor-solvable (`tabular_ml_anchor_solvable`), saturated static classification wrapper (`>= 75%`, `saturated_static_classification_wrapper`), and independent all-or-nothing stacking (`N >= 15` & `>= 90%`, `near_saturated_independent_stacking`):** Strictly distinguish genuinely coupled `II. Hyper-Capacity` systems (shuffles, puzzles, coupled multi-point non-rigid tracking, interwoven crossings) from stacking mutually independent items.
+   - **Frontier self-evaluation (`§2.2`):** Require `>= 1` mainstream frontier model run airgapped with code execution enabled (`web_search = 0`), disclosing `X/N` per-item accuracy on multi-item tasks.
+   - **Clean output (`§2.3`):** Bounce bloated `>= 10` derived summary fields or open natural-language phrase fields graded by manual synonym/alias lists (outside verbatim transcription of unique canonical text).
 3. **Theoretical Solvability & Objective GT (§3):**
-   - Audit the PR's (or `authoring/`'s) 3–4 sentence **`Solvability Reason`** for all 3 elements: (a) decisive frames/regions/bands, (b) extraction & derivation chain, (c) uniqueness and why tolerance exceeds observation error. Flag vague claims or the 4 unsolvable physical anti-patterns.
-   - Verify GT provenance originates from objective measurements/records, not subjective estimates or LLM pseudo-labels. Real-world captures and scientific recordings are strongly preferred; controlled physical/psychophysical simulations are not banned outright, but should be discussed carefully for physical realism and visual necessity.
+   - Audit the 3–4 sentence **`Solvability Reason`** for (a) decisive frames/regions/bands, (b) extraction & derivation chain, and (c) uniqueness & tolerance. **Reject post-hoc uncalibrated pixel-line thresholds** (e.g., cropped broadcast clips with no floor or scale bar where venue-specific background-logo lines are fitted post-hoc from judge calls).
+   - Verify GT originates from independent objective measurements—reject subjective visual estimates, **manual hand tracings**, **mouse-clicked dataset keypoints**, or LLM pseudo-labels (`missing_or_subjective_gt_provenance`).
 4. **Anti-Cheat, Sidecar Shortcuts, & Low Random Baseline (§4):**
-   - Confirm media/filename/EXIF sanitization, truly shuffled multi-item label order (blind text-only baseline = `0`), and discrete random-guess pass probability `< 5%`.
+   - Confirm media/filename/EXIF sanitization, truly shuffled label order (blind text-only baseline = `0`), and discrete random-guess probability `< 5%`.
    - **5-Minute Active Shortcut & Classical-Baseline Probe (REQUIRED when applicable):**
-     - **Sidecar metadata-only check:** Whenever `/workspace/` ships auxiliary `.json`, `.csv`, or `.txt` files alongside media (e.g., bounding boxes, region coordinates, timestamps, or manifests), actively test whether a quick 20-line script reading **only** `instruction.md` and those non-media files (0 image/video/audio pixels opened) recovers `reward = 1`. If yes → **`[Reject]`** under `§2.1` & `§4.1`.
-     - **Classical CV / ML template & saturated static-classification check (respecting the tool-use boundary in `§2.1 #2, #5`):** Using OpenCV/Python as an inspection/physics instrument is allowed—do **not** reject a task merely because it is a CV/microscopy/tracking task or has a bespoke physics/signal script. Instead, test whether a **standard supervised tabular ML classifier/regressor** (patch/summary features + RF/KNN/SVM/Ridge/GP on provided anchors) or a **generic, untuned classical CV template** reliably achieves `reward = 1` across wide parameters, OR whether a static multi-image classification wrapper (`N` independent still photos without cross-image geometric/3D/physical coupling) already achieves **`>= 75%`** per-item accuracy and relies on all-N exact-match stacking (`p^N`) → if yes, **`[Reject]`** under `§2.1 #2 / #5`. On `audio_visual` tasks, also verify audio-only and MP4/AAC packet-size shortcuts score `0`. For bespoke physics/signal-script middle-ground tasks, check `authoring/` for **sample reverse-filtering / test-set co-tuning** and confirm flagship models with code execution still fail (`reward = 0`; prioritize visually irreducible tasks over scriptable ones for `[Strong Accept]` vs `[Borderline]`).
-5. **Anti-Slop Red-Flag Checklist** *(keep calibrated with "Issue Severity & Review Calibration" above—flag only concrete, verifiable defects)*:
-   - **Cheap fake / pseudo-video media:** Low-effort matplotlib/PIL/static-image canvases disguised as real-world capture (check the 3×3 contact sheet from `scripts/prescreen_media.py`).
-   - **Hand-wavy `Solvability Reason`:** buzzword-heavy claims lacking concrete timestamps/frames, observable physical cues, derivation chain, or justification of tolerance.
-   - **Prompt/order shortcut or trivial guessing:** literal GT labels copied into `instruction.md` examples, periodic label patterns, or `>= 5%` random-guess pass chance.
-   - **Pure near-duplicate reskinning:** swapping media on an already-covered visual bottleneck without a qualitative change in perception/reasoning mechanism.
-6. **Mandatory Human-Eye Handoff:** List the specific frames, clips, physical cues, and difficulty checks the human reviewer must inspect directly in the media (starting from the 3×3 contact sheet) before approving.
+     - **Sidecar metadata-only check:** Whenever `/workspace/` ships auxiliary `.json`, `.csv`, or `.txt` files alongside media, test whether a 0-pixel script reading only `instruction.md` and those non-media files scores `reward = 1` → `[Reject]`.
+     - **Classical CV / ML template check (respecting the tool-use boundary):** Using OpenCV/Python as a visual instrument is allowed; reject only standard tabular ML (RF/KNN/SVM/Ridge on anchors/patch stats) or untuned generic CV templates / reverse-filtered subsets. On `audio_visual` tasks check audio-only & AAC packet-size shortcuts; on forensics tasks check JPEG ELA shortcuts.
+5. **Mandatory Human-Eye Inspection & Handoff:** Always inspect raw images or extracted video frames directly (not just a downscaled 3×3 thumbnail) with GT in hand to verify exclusive visual evidence, and list concrete `human_eye_checks` for the next reviewer.
 
 ## Step 5: Containerized Harbor Oracle & Nop Check
 
@@ -104,13 +108,13 @@ harbor run -p "tasks/<task-id>" --agent nop --env docker      # must score 0.0
 
 Return only:
 1. **Mode & Verdict:**
-   - **`task-fix`:** `APPROVE` / `REQUEST CHANGES` / `HOLD FOR V0.2` (triggers `design-todo`)
+   - **`task-fix`:** `APPROVE` / `REQUEST CHANGES` / `HOLD FOR V0.2` (`design-todo`) / `CLOSE` (with `FIX_CLOSE_CODES` reason)
    - **`new-task` (3-tier curation — Open `v0.2-candidate` evaluation pool, no early merge):**
      - `[Strong Accept]` (`Approve`) — high-originality, hard, clean task recommended for the `v0.2-candidate` primary evaluation pool (once `2/2` approved, stays open with `v0.2-candidate` until post-eval official release merge to `main`)
      - `[Borderline]` (`Approve` + add `v0.2-borderline` label) — meets all 4 criteria with no blocking issues, held open in the `v0.2-candidate` + `v0.2-borderline` shortlist for comparative selection before release
-     - `[Needs Fix]` (`Request changes`, keeps PR **open** in `waiting-on-author`) — in-place fixable issues only: missing mandatory evidence (including §2.2), verifier edge-case bugs, prompt/tolerance ambiguity, or minor media/metadata cleanup
-     - `[Reject]` (`Request changes` → **auto-closes the PR**) — fundamental design/scope blockers only: §1.3 duplicate/sample overlap, §2.1 below superhuman visual bar / classical CV / tabular ML / independent stacking, or §3 unsolvable / subjective GT. Starting a `new-task` `Request changes` review with `[Reject]` automatically posts a polite closure note (immediately lifting §4 exclusivity and inviting counter-evidence to reopen or a fresh PR for redesign) and closes the PR unless another eligible reviewer has already `APPROVED` (1v1 splits stay open for maintainer arbitration). **Never open a `[Needs Fix]` review with `[Reject]`.**
+     - `[Needs Fix]` (`Request changes`, keeps PR **open** in `waiting-on-author`) — in-place fixable issues only
+     - `[Reject]` (`Request changes` → **auto-closes the PR**) — fundamental design/solvability/shortcut/saturation blockers matching one of the 9 `SUBSTANTIVE_REJECT_CODES`. **Never open a `[Needs Fix]` review with `[Reject]`.**
 2. **Gate Results:** `validate_tasks.py` + `harbor oracle/nop` + current approvals (`k / 2`)
-3. **Blocking Issues** (`file:line`): exact scope, safety, verifier edge-case, leak, or `TASK_DESIGN.md` failures
+3. **Blocking Issues** (`file:line`): exact scope, safety, verifier, leak, or `TASK_DESIGN.md` failures
 4. **Human-Eye Checks:** *(new-task or borderline fix)* exact media/physics/difficulty items the reviewer must inspect directly
-5. **Draft Reply:** short, direct GitHub comment starting with `[Strong Accept]` / `[Borderline]` / `[Needs Fix]` / `[Reject]` (for new tasks) ready to paste
+5. **Draft Reply:** short, polite, clear GitHub comment ready to paste
