@@ -43,10 +43,10 @@ game-15puzzle-rapid-001,D08 Games & Magic,II. Hyper-Capacity,silent_video,,Pendi
 game-card-position-001,D08 Games & Magic,II. Hyper-Capacity,silent_video,,Pending,,,
 game-card-position-002,D08 Games & Magic,II. Hyper-Capacity,silent_video,,Pending,,,
 game-card-shuffle-001,D08 Games & Magic,II. Hyper-Capacity,silent_video,,Pending,,,
-game-dice-cup-001,D08 Games & Magic,III. Super-Decoding,audio_visual,#15,Flagged,,,
-game-dice-cup-002,D08 Games & Magic,III. Super-Decoding,audio_visual,,Pending,,,
-game-dice-cup-003,D08 Games & Magic,III. Super-Decoding,audio_visual,,Pending,,,
-game-dice-cup-004,D08 Games & Magic,III. Super-Decoding,audio_visual,,Pending,,,
+game-dice-cup-001,D08 Games & Magic,III. Super-Decoding,audio_visual,#15,Drop,bijiaxihh,The opaque cup hides the final face after shaking.,The initial view and recorded impacts do not reliably identify the final orientation. See #15.
+game-dice-cup-002,D08 Games & Magic,III. Super-Decoding,audio_visual,#15,Drop,bijiaxihh,The opaque cup hides the final face after shaking.,The only passing run across three models explicitly described its answer as a guess. See #15.
+game-dice-cup-003,D08 Games & Magic,III. Super-Decoding,audio_visual,#15,Drop,bijiaxihh,The opaque cup hides all four final faces.,The solver could count the dice but reported guessing the final values. See #15.
+game-dice-cup-004,D08 Games & Magic,III. Super-Decoding,audio_visual,#15,Drop,bijiaxihh,The final faces of both color groups are hidden.,The solver identified the dice by color but reported guessing the final values. See #15.
 game-hitbox-combo-001,D08 Games & Magic,III. Super-Decoding,silent_video,#128,Flagged,,,
 game-jigsaw-reconstruct-001,D08 Games & Magic,II. Hyper-Capacity,silent_video,,Pending,,,
 game-mahjong-shuffle-001,D08 Games & Magic,II. Hyper-Capacity,silent_video,,Pending,,,
@@ -70,14 +70,14 @@ ind-mvtec-defect-001,D04 Industrial Engineering,I. Micro-Perception,multi_image,
 ind-pcb-defect-001,D04 Industrial Engineering,I. Micro-Perception,multi_image,#24,Flagged,,,
 ind-pulley-phase-001,D04 Industrial Engineering,III. Super-Decoding,audio_visual,#24;#127,Flagged,,,
 ind-solder-reflow-001,D04 Industrial Engineering,I. Micro-Perception,silent_video,,Pending,,,
-med-brain-mri-tumor-001,D02 Clinical Medicine,I. Micro-Perception,multi_image,,Pending,,,
+med-brain-mri-tumor-001,D02 Clinical Medicine,I. Micro-Perception,multi_image,,Drop,bijiaxihh,Independent slice classification requires no cross-image reasoning.,Two evaluated models correctly classified all 12 images.
 med-cardiac-mri-001,D02 Clinical Medicine,I. Micro-Perception,silent_video,,Pending,,,
 med-chest-xray-001,D02 Clinical Medicine,I. Micro-Perception,multi_image,,Pending,,,
 med-ctpa-localize-001,D02 Clinical Medicine,I. Micro-Perception,silent_video,#72,Flagged,,,
 med-dermoscopy-lesion-001,D02 Clinical Medicine,I. Micro-Perception,multi_image,,Pending,,,
 med-ecg-auscultation-001,D02 Clinical Medicine,I. Micro-Perception,audio_visual,,Pending,,,
 med-fundus-dr-001,D02 Clinical Medicine,I. Micro-Perception,multi_image,#24,Flagged,,,
-med-respiration-rate-001,D02 Clinical Medicine,I. Micro-Perception,silent_video,,Pending,,,
+med-respiration-rate-001,D02 Clinical Medicine,I. Micro-Perception,silent_video,,Drop,bijiaxihh,Simple chest motion tracking and peak counting suffice on this recording.,All three evaluated models matched the manual reference of 16 breaths.
 med-rppg-recovery-001,D02 Clinical Medicine,I. Micro-Perception,silent_video,,Pending,,,
 med-rppg-seated-001,D02 Clinical Medicine,I. Micro-Perception,silent_video,,Pending,,,
 med-ultrasound-lesion-001,D02 Clinical Medicine,I. Micro-Perception,silent_video,#24;#73,Flagged,,,
