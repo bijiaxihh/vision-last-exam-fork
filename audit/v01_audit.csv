@@ -35,7 +35,7 @@ comm-signlang-news-001,D11 Human Communication,III. Super-Decoding,silent_video,
 forensics-av-forgery-001,D12 Forensics & Authentication,I. Micro-Perception,audio_visual,,Pending,,,
 forensics-ballistics-match-001,D12 Forensics & Authentication,I. Micro-Perception,multi_image,#57,Flagged,,,
 forensics-coin-ping-001,D12 Forensics & Authentication,III. Super-Decoding,audio_visual,#24;#165,Flagged,,,
-forensics-foley-mismatch-001,D12 Forensics & Authentication,I. Micro-Perception,audio_visual,#163,Flagged,,,
+forensics-foley-mismatch-001,D12 Forensics & Authentication,I. Micro-Perception,audio_visual,#163,Drop,bijiaxihh,A repeating 380 ms audio pattern identifies all five substituted clips without comparing sounds to visible objects.,The audio-only detector correctly classified all 10 clips. See #163.
 forensics-forensic-splicing-001,D12 Forensics & Authentication,I. Micro-Perception,multi_image,#24,Flagged,,,
 forensics-keystroke-acoustic-001,D12 Forensics & Authentication,III. Super-Decoding,audio_visual,,Pending,,,
 game-15puzzle-blind-001,D08 Games & Magic,II. Hyper-Capacity,silent_video,#123,Flagged,,,
