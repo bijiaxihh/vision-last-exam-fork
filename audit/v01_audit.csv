@@ -31,7 +31,7 @@ comm-pentail-write-001,D11 Human Communication,III. Super-Decoding,silent_video,
 comm-phone-back-001,D11 Human Communication,III. Super-Decoding,silent_video,#15,Flagged,,,
 comm-phone-back-002,D11 Human Communication,III. Super-Decoding,silent_video,#15,Flagged,,,
 comm-qwerty-blind-001,D11 Human Communication,III. Super-Decoding,silent_video,#15,Flagged,,,
-comm-signlang-news-001,D11 Human Communication,III. Super-Decoding,silent_video,#117,Flagged,,,
+comm-signlang-news-001,D11 Human Communication,III. Super-Decoding,silent_video,#117,Drop,bijiaxihh,The video admits multiple valid Chinese translations. Exact matching against one reference rejects equivalent wording.,Difficulty for trained interpreters is also uncertain. See #117.
 forensics-av-forgery-001,D12 Forensics & Authentication,I. Micro-Perception,audio_visual,,Pending,,,
 forensics-ballistics-match-001,D12 Forensics & Authentication,I. Micro-Perception,multi_image,#57,Flagged,,,
 forensics-coin-ping-001,D12 Forensics & Authentication,III. Super-Decoding,audio_visual,#24;#165,Flagged,,,
