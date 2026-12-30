@@ -50,7 +50,7 @@ game-dice-cup-004,D08 Games & Magic,III. Super-Decoding,audio_visual,,Pending,,,
 game-hitbox-combo-001,D08 Games & Magic,III. Super-Decoding,silent_video,#128,Flagged,,,
 game-jigsaw-reconstruct-001,D08 Games & Magic,II. Hyper-Capacity,silent_video,,Pending,,,
 game-mahjong-shuffle-001,D08 Games & Magic,II. Hyper-Capacity,silent_video,,Pending,,,
-game-marble-collision-001,D08 Games & Magic,II. Hyper-Capacity,silent_video,,Pending,,,
+game-marble-collision-001,D08 Games & Magic,II. Hyper-Capacity,silent_video,#495,Drop,bijiaxihh,The opening cross-fade reveals parts of the post-collision scene.,A solver used the residual images to estimate survivor counts. See #495 and #637.
 game-rubik-blind-001,D08 Games & Magic,II. Hyper-Capacity,silent_video,,Pending,,,
 geo-blast-distance-001,D05 Civil & Earth Sciences,III. Super-Decoding,audio_visual,#24,Flagged,,,
 geo-disaster-damage-001,D05 Civil & Earth Sciences,I. Micro-Perception,multi_image,#94,Flagged,,,
