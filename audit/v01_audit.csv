@@ -56,7 +56,7 @@ geo-blast-distance-001,D05 Civil & Earth Sciences,III. Super-Decoding,audio_visu
 geo-disaster-damage-001,D05 Civil & Earth Sciences,I. Micro-Perception,multi_image,#94,Flagged,,,
 geo-floorplan-tour-001,D05 Civil & Earth Sciences,II. Hyper-Capacity,silent_video,,Pending,,,
 geo-geoloc-dslr-001,D05 Civil & Earth Sciences,III. Super-Decoding,multi_image,#24,Flagged,,,
-geo-geolocation-001,D05 Civil & Earth Sciences,III. Super-Decoding,silent_video,,Drop,bijiaxihh,The parking area cannot be located to the required precision offline.,No map or visible geographic reference ties the storefront to WGS84 coordinates.
+geo-geolocation-001,D05 Civil & Earth Sciences,III. Super-Decoding,silent_video,,Drop,bijiaxihh,The requested coordinates are underdetermined from the video alone.,The visual clues do not narrow the location enough to place a point reliably inside the target parking area.
 geo-hydraulic-jump-001,D05 Civil & Earth Sciences,III. Super-Decoding,silent_video,#43;#47,Flagged,,,
 geo-multicam-layout-001,D05 Civil & Earth Sciences,II. Hyper-Capacity,multi_image,,Pending,,,
 geo-petrography-xpl-001,D05 Civil & Earth Sciences,I. Micro-Perception,multi_image,#24;#73,Flagged,,,
