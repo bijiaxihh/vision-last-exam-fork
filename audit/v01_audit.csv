@@ -93,8 +93,8 @@ music-piano-silent-003,D09 Music & Acoustics,III. Super-Decoding,silent_video,,P
 music-polyphonic-av-001,D09 Music & Acoustics,III. Super-Decoding,audio_visual,,Pending,,,
 music-ripple-song-001,D09 Music & Acoustics,III. Super-Decoding,silent_video,#15,Drop,bijiaxihh,The visible ripples do not uniquely identify the song or excerpt.,The motion loses acoustic detail and provides no absolute time reference.
 music-ripple-song-002,D09 Music & Acoustics,III. Super-Decoding,silent_video,#15,Drop,bijiaxihh,The visible ripples do not uniquely identify the song or excerpt.,The motion loses acoustic detail and provides no absolute time reference.
-phys-balloon-count-001,D01 Physical Sciences,III. Super-Decoding,audio_visual,,Pending,,,
-phys-balloon-count-002,D01 Physical Sciences,III. Super-Decoding,audio_visual,,Pending,,,
+phys-balloon-count-001,D01 Physical Sciences,III. Super-Decoding,audio_visual,,Drop,bijiaxihh,The initial ball count cannot be reliably inferred.,The balloon conceals the balls and the recording provides no clear way to count each one.
+phys-balloon-count-002,D01 Physical Sciences,III. Super-Decoding,audio_visual,,Drop,bijiaxihh,The visible pour does not establish the initial ball count.,The hand obscures the transfer so the visible balls may not account for the full contents.
 phys-balloon-count-003,D01 Physical Sciences,III. Super-Decoding,audio_visual,,Drop,bijiaxihh,The grader can reject semantically correct destinations.,It checks free-text answers against a finite list of aliases.
 phys-chladni-video-001,D01 Physical Sciences,III. Super-Decoding,silent_video,#24,Flagged,,,
 phys-fluid-flow-001,D01 Physical Sciences,III. Super-Decoding,silent_video,#24,Flagged,,,
